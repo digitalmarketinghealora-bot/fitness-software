@@ -87,13 +87,18 @@ function normalise(o) {
 
 // Sequential certificate numbers: HEA001, HEA002, ...
 async function assignNumber(id) {
-  const seq = getStore("sequence");
+  // strong consistency: reads see the latest write immediately (default is eventual)
+  const seq = getStore({ name: "cert-sequence", consistency: "strong" });
   let n = parseInt(await seq.get("counter")) || 0;
-  for (let tries = 0; tries < 60; tries++) {
+  for (let tries = 0; tries < 300; tries++) {
     n++;
     const key = "n" + n;
-    if (await seq.get(key)) continue; // already taken
-    await seq.set(key, id);
+    const taken = await seq.get(key);
+    if (taken && taken !== id) continue; // used by another certificate
+    if (!taken) {
+      const r = await seq.set(key, id, { onlyIfNew: true });
+      if (r && r.modified === false) continue; // someone else claimed it first
+    }
     if ((await seq.get(key)) === id) {
       await seq.set("counter", String(n));
       return "HEA" + String(n).padStart(3, "0");
