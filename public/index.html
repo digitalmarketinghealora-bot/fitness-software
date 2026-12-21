@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fitness Certificate Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b2430;--mu:#5d6b7a;--ac:#0f5ea8;--bd:#d7dde3;--ok:#1d8a4b;--warn:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--ac);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}header span{font-size:13px;opacity:.9}
+nav{display:flex;gap:6px;padding:10px 16px 0;max-width:980px;margin:0 auto}
+nav button{background:transparent;color:var(--ac);border:1px solid var(--ac)}nav button.on{background:var(--ac);color:#fff}
+main{max-width:980px;margin:0 auto;padding:12px 16px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 12px;color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input[readonly]{opacity:.75}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}button.ok{background:var(--ok)}button.bad{background:#b83232}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:13px;color:var(--mu);margin-top:8px}.err{color:#c0392b}.note{font-size:12px;color:var(--mu);margin-top:6px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.slot{border:1px dashed var(--bd);border-radius:10px;padding:10px}.slot img{width:100%;max-height:170px;object-fit:contain;margin-top:8px;border-radius:6px}
+.bp{display:flex;gap:6px;align-items:center}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px;vertical-align:middle}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}.tag.a{background:var(--ok)}.tag.p{background:var(--warn)}
+#login{max-width:380px;margin:60px auto}
+#cam{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
+#cam video{max-width:94vw;max-height:70vh;border-radius:8px}
+.hide{display:none!important}
+.chk{background:#fff8e1!important;border-color:#e0a800!important}.miss{background:#fdecea!important;border-color:#c0392b!important}
+#mdl{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
+#mdl .box{background:#fff;border-radius:12px;max-width:760px;width:100%;padding:16px}
+.alert{padding:8px 10px;border-radius:8px;font-size:13px;margin:6px 0}.alert.e{background:#fdecea;color:#8a1f1f}.alert.w{background:#fff4d6;color:#7a5200}.alert.g{background:#e6f4ea;color:#14602f}
+.sum td{padding:4px 8px;font-size:13px}.sum td:first-child{color:var(--mu);width:38%}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.thumbs img{width:100%;border:1px solid var(--bd);border-radius:6px}
+</style>
+</head>
+<body>
+<header><h1>Fitness Certificate Platform</h1><span id="who"></span><button class="sec hide" id="logout" style="color:#fff;border-color:#fff">Sign out</button></header>
+
+<div id="login" class="card">
+  <h2>Sign in</h2>
+  <label>Portal</label><select id="lrole"><option value="staff">Staff portal</option><option value="manager">Manager / Doctor portal</option></select>
+  <label style="margin-top:10px">Password</label><input id="lpass" type="password">
+  <div class="row" style="margin-top:12px"><button id="lgo">Sign in</button></div><div class="msg err" id="lmsg"></div>
+</div>
+
+<div id="app" class="hide">
+<nav><button id="tNew" class="on">Certificate form</button><button id="tList">All certificates</button></nav>
+<main>
+<section id="vNew">
+ <div class="card">
+  <h2>1. Scan Emirates ID or Passport</h2>
+  <div class="row"><label style="margin:0">Document</label><select id="dtype" style="max-width:200px"><option>Emirates ID</option><option>Passport</option></select></div>
+  <div class="slots">
+   <div class="slot"><b id="fTitle">Front</b>
+    <div class="row" style="margin-top:6px"><button class="sec" data-up="front">Upload</button><button class="sec" data-cam="front">Camera</button></div><img id="pfront" class="hide"></div>
+   <div class="slot" id="backSlot"><b>Back (has the Employer name)</b>
+    <div class="row" style="margin-top:6px"><button class="sec" data-up="back">Upload</button><button class="sec" data-cam="back">Camera</button></div><img id="pback" class="hide"></div>
+  </div>
+  <input type="file" id="file" accept="image/*" class="hide">
+  <div class="row" style="margin-top:12px"><button id="read" disabled>Read &amp; auto-fill</button></div>
+  <div class="msg" id="rmsg"></div>
+  <details id="dbg" class="hide" style="margin-top:8px"><summary style="cursor:pointer;color:var(--ac)">What the reader saw (for checking)</summary><textarea id="dbgt" rows="8" readonly></textarea></details>
+ </div>
+
+ <div class="card"><h2>2. Employee details</h2><div class="grid">
+  <div><label>Name</label><input id="name"></div><div><label>Age (years)</label><input id="age" inputmode="numeric"></div>
+  <div><label>Sex</label><select id="sex"><option>male</option><option>female</option></select></div>
+  <div><label>Emirates ID / Passport No</label><input id="eidno"></div><div><label>Nationality</label><input id="nat"></div>
+  <div><label>Employer (company name)</label><input id="company" list="emps" autocomplete="off"><datalist id="emps"></datalist></div><div><label>Date of examination (DD-MM-YYYY)</label><input id="exam"></div>
+ </div></div>
+
+ <div class="card"><h2>3. General physical examination</h2><div class="grid">
+  <div><label>Height (cm)</label><input id="h" inputmode="decimal"></div><div><label>Weight (kg)</label><input id="w" inputmode="decimal"></div>
+  <div><label>BMI (auto)</label><input id="bmi" readonly></div><div><label>Temperature (°C)</label><input id="temp" inputmode="decimal"></div>
+  <div><label>Blood pressure (mmHg)</label><div class="bp"><input id="sys" inputmode="numeric"> / <input id="dia" inputmode="numeric"></div></div>
+  <div><label>Pulse rate (/min)</label><input id="pulse" inputmode="numeric"></div><div><label>Respiratory rate (/min)</label><input id="resp" inputmode="numeric"></div>
+  <div><label>Oxygen saturation (%)</label><input id="spo2" inputmode="numeric"></div></div>
+  <div class="note">Type the BP as measured. It is rounded to the nearest 10 on the certificate (24→20, 25→20, 26→30, 30→30).</div></div>
+
+ <div class="card"><h2>4. Clinical findings</h2><details><summary style="cursor:pointer;color:var(--ac);font-weight:600">Review / edit findings</summary><div class="grid" id="findings" style="margin-top:12px"></div></details>
+  <div class="note">Pre-filled with your standard wording. The examining doctor must confirm each finding.</div></div>
+
+ <div class="card"><h2>5. Final assessment</h2><div class="grid">
+  <div><label>Final assessment</label><select id="final"><option>Fit to work at height</option><option>Fit with restrictions</option><option>Temporarily unfit</option><option>Permanently unfit</option></select></div>
+  <div><label>Doctor name</label><input id="dname" value="Dr. Muhammad Ali Nawaz"></div><div><label>Designation</label><input id="ddes" value="General Practitioner"></div><div><label>Licence no.</label><input id="dlic" value="DHA-65756417-001"></div></div>
+  <div class="note">The doctor's signature and stamp are added to the downloaded certificate only after the Manager / Doctor portal approves it. Any later edit needs approval again.</div>
+  <div class="row" style="margin-top:14px"><button id="save">Save certificate</button><button class="sec" id="dW">Word</button><button class="sec" id="dP">PDF</button><button class="sec" id="reset">New / clear</button></div>
+  <div class="msg" id="smsg"></div></div>
+</section>
+
+<section id="vList" class="hide"><div class="card"><h2>All certificates</h2><div style="overflow-x:auto"><table><thead><tr><th>No.</th><th>Name</th><th>ID / Passport</th><th>Exam date</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="msg" id="lstmsg"></div></div></section>
+</main></div>
+
+<div id="mdl"><div class="box" id="mbox"></div></div>
+<div id="cam"><video id="vid" autoplay playsinline muted></video><div class="row"><button id="snap">Capture</button><button class="sec" id="camx" style="background:#fff">Cancel</button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem("tk"),role=sessionStorage.getItem("role"),curId=null,scans={front:null,back:null},newScan={front:false,back:false},slot=null,stream=null;
+
+async function api(path,opt={}){
+  const r=await fetch("/api/"+path,{...opt,headers:{"content-type":"application/json",authorization:"Bearer "+token,...(opt.headers||{})}});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=="login"){logout();throw new Error("Session expired, sign in again")}
+  if(!r.ok)throw new Error(j.error||"Request failed");return j;
+}
+function enter(){$("login").classList.add("hide");$("app").classList.remove("hide");$("logout").classList.remove("hide");$("who").textContent=role==="manager"?"Manager / Doctor portal":"Staff portal";}
+function logout(){sessionStorage.clear();token=role=null;location.reload();}
+$("logout").onclick=logout;
+$("lgo").onclick=async()=>{try{const j=await api("login",{method:"POST",body:JSON.stringify({role:$("lrole").value,password:$("lpass").value})});token=j.token;role=j.role;sessionStorage.setItem("tk",token);sessionStorage.setItem("role",role);enter();}catch(e){$("lmsg").textContent=e.message}};
+$("lpass").addEventListener("keydown",e=>{if(e.key==="Enter")$("lgo").click()});
+if(token)enter();
+
+$("tNew").onclick=()=>show("New");$("tList").onclick=()=>{show("List");loadList()};
+function show(v){$("vNew").classList.toggle("hide",v!=="New");$("vList").classList.toggle("hide",v!=="List");$("tNew").classList.toggle("on",v==="New");$("tList").classList.toggle("on",v==="List");}
+
+const FINDINGS=[["Medical History","Nil"],["Surgical History","Nil"],["Medication History","Nil"],["Allergies","Nil"],["Vertigo / Dizziness","No"],["Seizures / Epilepsy","No"],["Cardiovascular Disease","No"],["Psychiatric Illness / Anxiety / Phobia","No"],["General Condition","No Pallor, Icterus, Cyanosis, Clubbing, Lymphadenopathy or peripheral pedal pitting edema"],["Visual Acuity","Normal"],["Color Vision","Normal"],["Depth Perception","Normal"],["Hearing","Normal"],["Cardiovascular System","S1, S2 heard, No murmurs."],["Respiratory System","Chest is clear, no added sounds."],["Abdomen","Abdomen is soft and non-tender. Bowel sounds heard. No palpable swellings or organomegaly."],["Neurological Examination","Motor and sensory system within normal limits. Reflexes are normal. Cerebellar function and gait are normal."],["Romberg Test","Normal"],["Tandem Walking","Normal"],["One-leg stance","Normal"],["Subjective fear response","None"],["Behavior during simulated height exposure","Stable"],["Physical symptoms (sweating, tremor, tachycardia)","Absent"],["ECG",""],["Blood Tests",""],["Others",""]];
+FINDINGS.forEach(([k,v],i)=>{const d=document.createElement("div"),l=document.createElement("label"),n=document.createElement("input");l.textContent=k;n.id="f"+i;n.value=v;d.append(l,n);$("findings").append(d)});
+
+const pad=n=>String(n).padStart(2,"0"),today=()=>{const d=new Date();return pad(d.getDate())+"-"+pad(d.getMonth()+1)+"-"+d.getFullYear()};
+const FIELDS=["name","age","sex","eidno","nat","company","exam","h","w","temp","sys","dia","pulse","resp","spo2","final","dname","ddes","dlic"];
+const roundBP=v=>String(v==null?"":v).trim(); // blood pressure is kept exactly as measured
+const luhnOk=s=>{const d=s.split("").reverse().map(Number);return d.reduce((t,x,i)=>t+(i%2?(x*2>9?x*2-9:x*2):x),0)%10===0};
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e};
+function openMdl(...n){$("mbox").replaceChildren(...n);$("mdl").style.display="flex"}const closeMdl=()=>{$("mdl").style.display="none"};
+document.addEventListener("input",e=>e.target.classList&&e.target.classList.remove("chk","miss"));
+const calcBmi=()=>{const h=parseFloat($("h").value),w=parseFloat($("w").value);$("bmi").value=h>0&&w>0?(w/Math.pow(h/100,2)).toFixed(1):""};
+$("h").oninput=$("w").oninput=calcBmi;["sys","dia"].forEach(k=>$(k).addEventListener("blur",()=>{$(k).value=roundBP($(k).value)}));
+function getData(){const d={};FIELDS.forEach(k=>d[k]=$(k).value.trim());d.sys=roundBP(d.sys);d.dia=roundBP(d.dia);d.bmi=$("bmi").value;d.findings=FINDINGS.map((_,i)=>$("f"+i).value.trim());return d}
+function setData(d){FIELDS.forEach(k=>{if(d[k]!==undefined)$(k).value=d[k]});(d.findings||[]).forEach((v,i)=>$("f"+i).value=v);calcBmi()}
+function clearForm(){curId=null;scans={front:null,back:null};newScan={front:false,back:false};document.querySelectorAll(".chk,.miss").forEach(e=>e.classList.remove("chk","miss"));["pfront","pback"].forEach(i=>$(i).classList.add("hide"));$("read").disabled=true;FIELDS.forEach(k=>{if(!["sex","final","dname","ddes","dlic"].includes(k))$(k).value=""});$("bmi").value="";FINDINGS.forEach(([_,v],i)=>$("f"+i).value=v);$("exam").value=today();$("smsg").textContent="";$("rmsg").textContent=""}
+$("reset").onclick=clearForm;clearForm();try{JSON.parse(localStorage.getItem("emps")||"[]").forEach(x=>$("emps").append(el("option",{value:x})))}catch{}
+
+// ---------- scanning ----------
+$("dtype").onchange=()=>{const p=$("dtype").value==="Passport";$("fTitle").textContent=p?"Passport data page":"Front";$("backSlot").classList.toggle("hide",p)};
+function shrink(file){return new Promise((res,rej)=>{const img=new Image,u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.85))};img.onerror=rej;img.src=u})}
+function setScan(k,url,isNew=true){scans[k]=url;newScan[k]=isNew;const im=$("p"+k);im.src=url;im.classList.remove("hide");$("read").disabled=!scans.front&&!scans.back}
+document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{slot=b.dataset.up;$("file").value="";$("file").click()});
+$("file").onchange=async()=>{if($("file").files[0])setScan(slot,await shrink($("file").files[0]))};
+document.querySelectorAll("[data-cam]").forEach(b=>b.onclick=async()=>{slot=b.dataset.cam;
+  if(!navigator.mediaDevices?.getUserMedia){$("file").setAttribute("capture","environment");$("file").value="";$("file").click();return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});$("vid").srcObject=stream;$("cam").style.display="flex"}
+  catch{$("rmsg").className="msg err";$("rmsg").textContent="Camera not available. Use Upload instead."}});
+const stopCam=()=>{stream&&stream.getTracks().forEach(t=>t.stop());$("cam").style.display="none"};
+$("camx").onclick=stopCam;
+$("snap").onclick=()=>{const v=$("vid"),s=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=v.videoWidth*s;c.height=v.videoHeight*s;c.getContext("2d").drawImage(v,0,0,c.width,c.height);setScan(slot,c.toDataURL("image/jpeg",.85));stopCam()};
+function ageFrom(s){const m=/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(s||"");if(!m)return"";const b=new Date(+m[3],+m[2]-1,+m[1]),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+function applyRead(r){
+  const set=(id,v)=>{const e=$(id);if(v){e.value=v;e.classList.add("chk")}else if(!e.value)e.classList.add("miss")};
+  set("name",r.name);set("eidno",r.idNumber);set("nat",r.nationality);set("company",r.company);
+  if(/^f/i.test(r.sex||""))$("sex").value="female";else if(/^m/i.test(r.sex||""))$("sex").value="male";
+  const a=ageFrom(r.dob);set("age",a===""?"":String(a));
+}
+$("read").onclick=async()=>{const m=$("rmsg");m.className="msg";m.textContent="Reading document with the AI reader…";$("read").disabled=true;
+  try{let r={},src="";const imgs=[scans.front,scans.back].filter(Boolean);
+   try{r=await api("extract",{method:"POST",body:JSON.stringify({images:imgs})});src="AI reader"}
+   catch(e){m.textContent="AI reader unavailable ("+e.message+"). Using the offline reader…"}
+   if(!(r.name&&r.idNumber&&r.nationality&&r.company)){try{const o=await localRead(m);for(const k in o)if(!r[k]&&o[k])r[k]=o[k];src+=(src?" + ":"")+"offline OCR"}catch(e){if(!src)throw e}}
+   applyRead(r);
+   const miss=[["name",r.name],["ID number",r.idNumber],["age",ageFrom(r.dob)],["nationality",r.nationality],["employer",r.company]].filter(x=>!x[1]).map(x=>x[0]);
+   let t="Filled from: "+src+". Yellow fields were read from the card and must be checked; red fields could not be read and must be typed.";
+   if(miss.length)t+=" Not found: "+miss.join(", ")+".";
+   if(!r.company)t+=" The Employer is printed on the BACK of the Emirates ID: upload the back too, or type it.";
+   if(r.idNumber&&r.idValid===false)t+=" The ID number fails the check-digit test, so a digit may be misread.";
+   m.textContent=t;
+  }catch(e){m.className="msg err";m.textContent=e.message}$("read").disabled=false};
+
+// ---------- free in-browser reader (Tesseract OCR, no API key) ----------
+const NAT={IND:"India",PAK:"Pakistan",BGD:"Bangladesh",PHL:"Philippines",NPL:"Nepal",LKA:"Sri Lanka",EGY:"Egypt",JOR:"Jordan",SDN:"Sudan",SYR:"Syria",YEM:"Yemen",KEN:"Kenya",UGA:"Uganda",GHA:"Ghana",NGA:"Nigeria",ETH:"Ethiopia",IDN:"Indonesia",AFG:"Afghanistan",LBN:"Lebanon",GBR:"United Kingdom",USA:"United States"};
+const COUNTRIES=Object.values(NAT);
+const cleanName=t=>(t||"").replace(/[^A-Za-z .'-]/g," ").replace(/\s+/g," ").trim();
+function parseText(txt){
+ const out={name:"",idNumber:"",dob:"",sex:"",nationality:"",company:""},lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ const id=/784[\s\-]?(\d{4})[\s\-]?(\d{7})[\s\-]?(\d)/.exec(txt);if(id)out.idNumber="784-"+id[1]+"-"+id[2]+"-"+id[3];
+ let idLine=-1;
+ lines.forEach((l,i)=>{let m;if(idLine<0&&/784[\s\-]?\d{4}/.test(l))idLine=i;
+  if(!out.name&&!/Nationality|Surname|Issuing|Employer|Occupation/i.test(l)&&(m=/\bName\b[^A-Za-z]{0,8}([A-Za-z][A-Za-z .'-]{3,})/i.exec(l)))out.name=cleanName(m[1]);
+ });
+ for(let i=0;i<lines.length&&!out.company;i++){const m=/(?:Employer(?:\s*Name)?|Company(?:\s*Name)?|Sponsor)\b[^A-Za-z0-9]{0,8}(.*)$/i.exec(lines[i]);if(!m)continue;let v=m[1].replace(/Issuing.*$/i,"").replace(/[|_]/g," ").replace(/\s+/g," ").trim();if(v.length<3&&lines[i+1]&&!/Issuing|Occupation|Signature|Card/i.test(lines[i+1]))v=lines[i+1].replace(/[|_]/g," ").replace(/\s+/g," ").trim();if(v.length>=3)out.company=v}
+ if(!out.name&&idLine>=0){for(const l of lines.slice(idLine+1,idLine+4)){const w=cleanName(l).split(" ").filter(x=>x.length>1);if(!/\d/.test(l)&&w.length>=2&&w.length<=6&&!/Nationality|Birth|Sex|Issuing|Expiry|Card/i.test(l)){out.name=w.join(" ");break}}}
+ const nm=/Nationality[^A-Za-z]{0,8}([A-Za-z]+(?: [A-Za-z]+)?)/i.exec(txt);
+ if(nm)out.nationality=cleanName(nm[1]).replace(/\s+(Sex|Date|Birth|Issuing|Expiry)\b.*$/i,"");
+ if(!COUNTRIES.some(c=>c.toLowerCase()===out.nationality.toLowerCase())){const f=COUNTRIES.find(c=>new RegExp("\\b"+c+"\\b","i").test(txt));if(f)out.nationality=f;else if(!nm)out.nationality=""}
+ let sx=/\bSex[^A-Za-z]{0,6}([MF])\b/i.exec(txt);if(sx)out.sex=/f/i.test(sx[1])?"female":"male";else if(/\bFemale\b/i.test(txt))out.sex="female";else if(/\bMale\b/i.test(txt))out.sex="male";
+ const b=/Birth[^\d]{0,30}(\d{2}[\/\-. ]\d{2}[\/\-. ]\d{4})/i.exec(txt);
+ if(b)out.dob=b[1].replace(/[ .\-]/g,"/");else{const ds=[...txt.matchAll(/(\d{2})[\/\-.](\d{2})[\/\-.](\d{4})/g)].map(m=>m[0].replace(/[.\-]/g,"/"));ds.sort((x,y)=>x.slice(6)-y.slice(6));if(ds.length)out.dob=ds[0]}
+ const mrz=lines.map(l=>l.replace(/\s/g,"").toUpperCase()).filter(l=>/^[A-Z0-9<]{28,}$/.test(l)&&l.includes("<"));
+ if(mrz.length>=2){const a=mrz[mrz.length-2],c=mrz[mrz.length-1];
+  if(a.startsWith("P")){const p=a.slice(5).split("<<");out.name=cleanName((p[1]||"").replace(/</g," ")+" "+(p[0]||"").replace(/</g," "))||out.name}
+  const no=c.slice(0,9).replace(/</g,"");if(no)out.idNumber=out.idNumber||no;
+  const cc=c.slice(10,13);out.nationality=NAT[cc]||out.nationality||cc;
+  const d=/^(\d{2})(\d{2})(\d{2})$/.exec(c.slice(13,19).replace(/O/g,"0"));if(d){const yy=+d[1],yr=yy>new Date().getFullYear()%100?1900+yy:2000+yy;out.dob=d[3]+"/"+d[2]+"/"+yr}
+  out.sex=c[20]==="F"?"female":c[20]==="M"?"male":out.sex}
+ return out}
+function prep(src){return new Promise(res=>{const im=new Image;im.onload=()=>{const k=2400/Math.max(im.width,im.height),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;let lo=255,hi=0;for(let i=0;i<p.length;i+=4){const g=.3*p[i]+.59*p[i+1]+.11*p[i+2];p[i]=p[i+1]=p[i+2]=g;if(g<lo)lo=g;if(g>hi)hi=g}
+ const r=Math.max(1,hi-lo);for(let i=0;i<p.length;i+=4){const v=Math.max(0,Math.min(255,(p[i]-lo)*255/r));p[i]=p[i+1]=p[i+2]=v}x.putImageData(d,0,0);res(c.toDataURL("image/png"))};im.src=src})}
+async function localRead(m){
+ if(!window.Tesseract)throw new Error("Reader is still loading. Check internet and try again.");
+ const imgs=[scans.front,scans.back].filter(Boolean);let text="",n=0;const w=await Tesseract.createWorker("eng");
+ try{for(const im of imgs){const p=await prep(im);for(const psm of ["3","11"]){n++;m.textContent="Reading… step "+n+" of "+imgs.length*2+" (first time takes 20-30 seconds)";await w.setParameters({tessedit_pageseg_mode:psm});text+="\n"+(await w.recognize(p)).data.text}}}finally{await w.terminate()}
+ $("dbgt").value=text;$("dbg").classList.remove("hide");return parseText(text)}
+
+// ---------- save / list ----------
+async function save(){const d=getData();const miss=["name","age","eidno","nat","company","exam","h","w","temp","sys","dia","pulse","resp","spo2"].filter(k=>!d[k]);
+  if(miss.length)throw new Error("Please fill: "+miss.map(k=>$(k).closest("div").querySelector("label").textContent).join(", "));
+  const sc={};["front","back"].forEach(k=>{if(scans[k]&&newScan[k])sc[k]=scans[k]});
+  const r=await api("certs",{method:"POST",body:JSON.stringify({id:curId,data:d,scans:sc})});curId=r.id;newScan={front:false,back:false};
+  try{const L=JSON.parse(localStorage.getItem("emps")||"[]").filter(x=>x!==d.company);L.unshift(d.company);localStorage.setItem("emps",JSON.stringify(L.slice(0,30)))}catch{}
+  return r}
+$("save").onclick=async()=>{const m=$("smsg");m.className="msg";try{const r=await save();m.textContent="Saved"+(r.hasScans?" (ID card images saved for the manager)":"")+". Status: awaiting doctor approval."}catch(e){m.className="msg err";m.textContent=e.message}};
+async function loadList(){const t=$("rows");t.innerHTML="";try{const all=await api("certs");$("lstmsg").textContent=all.length?"":"No certificates yet.";
+  all.forEach(c=>{const tr=document.createElement("tr");const add=(txt)=>{const td=document.createElement("td");td.textContent=txt;tr.append(td);return td};
+   add(c.number||"-");add(c.data.name);add(c.data.eidno);add(c.data.exam);const st=add("");const tg=document.createElement("span");tg.className="tag "+(c.approved?"a":"p");tg.textContent=c.approved?"Approved":"Pending";st.append(tg);
+   const td=document.createElement("td"),row=document.createElement("div");row.className="row";
+   const btn=(l,f,cls)=>{const b=document.createElement("button");b.textContent=l;b.className=cls||"sec";b.onclick=f;row.append(b)};
+   btn("Edit",()=>{clearForm();curId=c.id;setData(c.data);show("New");scrollTo(0,0);if(role==="manager"&&c.hasScans)api("certs/"+c.id+"/scans").then(x=>["front","back"].forEach(k=>x[k]&&setScan(k,x[k],false))).catch(()=>{})});
+   if(role==="manager"&&c.hasScans)btn("ID card",async()=>{try{const x=await api("certs/"+c.id+"/scans");const t=el("div",{className:"thumbs"});[x.front,x.back].forEach(u=>u&&t.append(el("img",{src:u})));openMdl(el("h2",{textContent:"ID card: "+c.data.name}),t,el("div",{className:"note",textContent:"Employer on certificate: "+c.data.company+"  |  ID: "+c.data.eidno}),el("div",{className:"row",style:"margin-top:10px"},el("button",{textContent:"Close",onclick:closeMdl})))}catch(e){alert(e.message)}});
+   btn("Word",()=>dl(c,"docx"));btn("PDF",()=>dl(c,"pdf"));
+   if(role==="manager"){if(!c.approved)btn("Approve & sign",async()=>{await api("certs/"+c.id+"/approve",{method:"POST"});loadList()},"ok");btn("Delete",async()=>{if(confirm("Delete this certificate?")){await api("certs/"+c.id,{method:"DELETE"});loadList()}},"bad")}
+   td.append(row);tr.append(td);t.append(tr)})}catch(e){$("lstmsg").className="msg err";$("lstmsg").textContent=e.message}}
+function check(d){const E=[],W=[],req={name:"Name",age:"Age",eidno:"Emirates ID / Passport No",nat:"Nationality",company:"Employer",exam:"Date of examination",h:"Height",w:"Weight",temp:"Temperature",sys:"Blood pressure",dia:"Blood pressure",pulse:"Pulse rate",resp:"Respiratory rate",spo2:"Oxygen saturation"};
+ const miss=[...new Set(Object.keys(req).filter(k=>!d[k]).map(k=>req[k]))];if(miss.length)E.push("Missing: "+miss.join(", "));
+ const num=(k,lo,hi,lab)=>{const v=parseFloat(d[k]);if(d[k]&&(!isFinite(v)||v<lo||v>hi))W.push(lab+" "+d[k]+" looks unusual (expected "+lo+" to "+hi+")")};
+ num("h",100,230,"Height");num("w",30,250,"Weight");num("temp",34,42,"Temperature");num("pulse",40,150,"Pulse");num("resp",8,30,"Respiratory rate");num("spo2",85,100,"Oxygen saturation");num("sys",80,200,"Systolic BP");num("dia",50,130,"Diastolic BP");
+ if(d.sys&&d.dia&&+d.sys<=+d.dia)E.push("Systolic BP must be higher than diastolic BP");
+ if(d.name&&(!/^[A-Za-z][A-Za-z .'-]+$/.test(d.name)||d.name.split(" ").length<2))W.push("Name looks incomplete or has odd characters: compare with the ID");
+ const dg=(d.eidno||"").replace(/\D/g,"");
+ if(/^784/.test(dg)){if(dg.length!==15||!luhnOk(dg))W.push("Emirates ID number looks misread (fails the check-digit test): compare every digit with the card");else{const by=+dg.slice(3,7),ex=new Date().getFullYear()-by;if(d.age&&Math.abs(ex-(+d.age))>1)W.push("Age "+d.age+" does not match the birth year in the ID number ("+by+")")}}
+ else if(d.eidno&&!/^[A-Z0-9]{6,12}$/i.test(d.eidno))W.push("ID / passport number format looks unusual");
+ if(d.company&&(/issuing|occupation|nationality/i.test(d.company)||d.company.length<3))W.push("Employer looks wrong: check the back of the ID");
+ const m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(d.exam||"");if(d.exam&&!m)E.push("Date of examination must be DD-MM-YYYY");else if(m&&new Date(+m[3],+m[2]-1,+m[1])>new Date())W.push("Examination date is in the future");
+ return{E,W}}
+function confirmDownload(d,sc){return new Promise(res=>{const {E,W}=check(d),n=[el("h2",{textContent:"Check before download"})];
+ if(!E.length&&!W.length)n.push(el("div",{className:"alert g",textContent:"All automatic checks passed."}));
+ E.forEach(x=>n.push(el("div",{className:"alert e",textContent:"Must fix: "+x})));W.forEach(x=>n.push(el("div",{className:"alert w",textContent:"Please check: "+x})));
+ const rows=[["Name",d.name],["Emirates ID / Passport No",d.eidno],["Nationality",d.nat],["Employer",d.company],["Age / Sex",d.age+" years / "+d.sex],["Date of examination",d.exam],["Blood pressure (as printed)",d.sys+"/"+d.dia+" mmHg"],["Final assessment",d.final],["Doctor",d.dname]];
+ const tb=el("table",{className:"sum"});rows.forEach(([a,b])=>tb.append(el("tr",{},el("td",{textContent:a}),el("td",{textContent:b||"-"}))));n.push(tb);
+ if(sc&&(sc.front||sc.back)){const t=el("div",{className:"thumbs"});[sc.front,sc.back].forEach(u=>u&&t.append(el("img",{src:u})));n.push(el("div",{className:"note",textContent:"ID card images for comparison:"}),t)}
+ const cb=el("input",{type:"checkbox"});cb.style.width="auto";const lab=el("label");lab.style.cssText="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx);margin:12px 0";lab.append(cb,document.createTextNode("I have checked these details against the ID card"));
+ const go=el("button",{textContent:"Confirm & download",className:"ok",disabled:true}),no=el("button",{textContent:"Go back and edit",className:"sec"});
+ cb.onchange=()=>{go.disabled=!cb.checked||E.length>0};go.onclick=()=>{closeMdl();res(true)};no.onclick=()=>{closeMdl();res(false)};
+ n.push(lab,el("div",{className:"row"},go,no));openMdl(...n)})}
+async function dl(c,kind){try{let sc=null;if(role==="manager"&&c.hasScans)sc=await api("certs/"+c.id+"/scans");if(!await confirmDownload(c.data,sc))return;let num=c.number;if(!num)num=(await api("certs/"+c.id+"/number",{method:"POST"})).number;await makeFile(c.data,c.approved,kind,num)}catch(e){alert(e.message)}}
+async function current(kind){const m=$("smsg");m.className="msg";try{const d0=getData();setData(d0);if(!await confirmDownload(d0,scans)){m.textContent="Download cancelled. Edit the details and try again.";return}const r=await save();m.textContent="Saved. Preparing file…";await makeFile(r.data,r.approved,kind,r.number);m.textContent="Downloaded."+(r.approved?"":" This copy has no signature (not yet approved).")}catch(e){m.className="msg err";m.textContent=e.message}}
+$("dW").onclick=()=>current("docx");$("dP").onclick=()=>current("pdf");
+
+// ---------- certificate content (shared by Word and PDF) ----------
+function blocks(d,ok){const f=d.findings,B=[];const bl=(a,b)=>{for(let i=a;i<=b;i++)B.push(["b",FINDINGS[i][0]+": "+f[i]])};
+ B.push(["logo"],["title","ACROPHOBIA TEST REPORT"],["h","Employee details"],["tbl",[[[["Name",d.name]],[["Age",d.age+" Years"],["Sex",d.sex]],[["Emirates ID / Passport No",d.eidno]]],[[["Nationality",d.nat]],[["Employer",d.company]],[["Date of Examination",d.exam]]]]]);
+ B.push(["h","Medical history"]);bl(0,3);B.push(["b","History of:"]);bl(4,7);
+ B.push(["h","General physical examination"],["p","Height: "+d.h+" cm"],["p","Weight: "+d.w+" kg"],["p","BMI: "+d.bmi+" kg/m²"],["p","Temperature: "+d.temp+"°C"],["p","Blood Pressure: "+roundBP(d.sys)+"/"+roundBP(d.dia)+" mmHg"],["p","Pulse Rate: "+d.pulse+" /min"],["p","Respiratory Rate: "+d.resp+"/min"],["p","Oxygen Saturation: "+d.spo2+"%"],["p","General Condition: "+f[8]]);
+ B.push(["h","Vision and hearing"]);bl(9,12);B.push(["h","Systemic examination"]);bl(13,16);B.push(["h","Balance and height tolerance assessment"]);bl(17,19);B.push(["h","Acrophobia / height exposure assessment"]);bl(20,22);
+ B.push(["h","Investigations (if applicable)"],["p","ECG: "+f[23]],["p","Blood Tests: "+f[24]],["p","Others: "+f[25]]);
+ B.push(["h","Final assessment"],["p","Based on history, examination, and functional testing:"]);
+ ["Fit to work at height","Fit with restrictions","Temporarily unfit","Permanently unfit"].forEach(o=>B.push(["chk",o,o===d.final]));
+ B.push(["p","Remarks: This certificate is valid only for one year from the date of issue."],["sign",ok],["p",d.dname,true],["p",d.ddes],["p",d.dlic]);return B}
+async function img(u){const r=await fetch(u);return r.arrayBuffer()}
+async function dataUrl(u){const b=await (await fetch(u)).blob();return new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)})}
+const fname=(d,n)=>(n?n+"_":"")+d.name.replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"")+"_Fitness_certificate";
+function saveBlob(b,n){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function sealImg(){for(const [f,fmt] of [["seal.png","PNG"],["seal.jpg","JPEG"]]){try{const r=await fetch("assets/"+f);if(!r.ok)continue;const b=await r.blob();if(!/^image\//.test(b.type))continue;const url=await new Promise(rs=>{const fr=new FileReader;fr.onload=()=>rs(fr.result);fr.readAsDataURL(b)});const dim=await new Promise(rs=>{const i=new Image;i.onload=()=>rs({w:i.width,h:i.height});i.onerror=()=>rs(null);i.src=url});if(dim)return{url,fmt,...dim}}catch(e){}}return null}
+async function makeFile(d,ok,kind,num){const B=blocks(d,ok);kind==="docx"?await toDocx(d,B,ok,num):await toPdf(d,B,ok,num)}
+
+async function toDocx(d,B,ok,num){const D=docx,run=(t,o={})=>new D.TextRun({text:t,size:22,bold:!!o.b});
+ const A={logo:await img("assets/logo.jpg")};if(ok){A.sig=await img("assets/signature.png");A.stp=await img("assets/stamp.jpg");const sl=await sealImg();if(sl){const h=Math.min(88,sl.h);A.seal={data:await (await fetch(sl.url)).arrayBuffer(),type:sl.fmt==="PNG"?"png":"jpg",w:Math.round(sl.w*h/sl.h),h}}}
+ const kids=[];
+ B.forEach(b=>{const t=b[0];
+  if(t==="logo"){kids.push(new D.Paragraph({spacing:{after:60},children:[new D.ImageRun({data:A.logo,transformation:{width:648,height:95}})]}));if(num)kids.push(new D.Paragraph({alignment:D.AlignmentType.RIGHT,spacing:{after:60},children:[run("Certificate No: "+num,{b:1})]}))}
+  else if(t==="title")kids.push(new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{after:160},children:[new D.TextRun({text:b[1],bold:true,size:30})]}));
+  else if(t==="h")kids.push(new D.Paragraph({spacing:{before:200,after:80},children:[new D.TextRun({text:b[1],bold:true,size:25})]}));
+  else if(t==="p")kids.push(new D.Paragraph({spacing:{after:60},children:[run(b[1],{b:b[2]})].concat(b[2]&&A.seal?[new D.ImageRun({data:A.seal.data,type:A.seal.type,transformation:{width:A.seal.w,height:A.seal.h},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.MARGIN,align:D.HorizontalPositionAlign.RIGHT},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PARAGRAPH,offset:0}}})]:[])}));
+  else if(t==="b")kids.push(new D.Paragraph({bullet:{level:0},spacing:{after:30},children:[run(b[1])]}));
+  else if(t==="chk")kids.push(new D.Paragraph({spacing:{after:40},children:[run((b[2]?"☑ ":"☐ ")+b[1],{b:b[2]})]}));
+  else if(t==="tbl")kids.push(new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},columnWidths:[3300,3400,3300],rows:b[1].map(r=>new D.TableRow({cantSplit:true,children:r.map(c=>new D.TableCell({margins:{top:70,bottom:70,left:100,right:100},children:c.map(([a,v])=>new D.Paragraph({children:[run(a+": ",{b:1}),run(v)]}))}))}))}));
+  else if(t==="sign"){kids.push(new D.Paragraph({spacing:{before:200},children:ok?[new D.ImageRun({data:A.sig,transformation:{width:70,height:72}}),run("      "),new D.ImageRun({data:A.stp,transformation:{width:170,height:84}})]:[run("[Pending doctor approval: signature and stamp not applied]",{b:true})]}))}
+ });
+ const doc=new D.Document({sections:[{properties:{page:{margin:{top:900,bottom:900,left:1100,right:1100}}},children:kids}]});
+ saveBlob(await D.Packer.toBlob(doc),fname(d,num)+".docx")}
+
+async function toPdf(d,B,ok,num){const P=new jspdf.jsPDF({unit:"pt",format:"a4"}),W=595,M=44,CW=W-2*M,LH=14,BOT=795,TOP=112,HH=W*131/890;let y=TOP,sealSl=null;
+ const logo=await dataUrl("assets/logo.jpg");
+ // full-width header at the true aspect ratio (no stretching), repeated on every page
+ const head=()=>{P.addImage(logo,"JPEG",0,0,W,HH,"hdr");if(num){P.setFont("helvetica","bold");P.setFontSize(10.5);P.setTextColor(0);P.text("Certificate No: "+num,W-M,HH+14,{align:"right"})}};
+ head();
+ const need=h=>{if(y+h>BOT){P.addPage();head();y=TOP}};
+ const text=(t,x,o={})=>{P.setFont("helvetica",o.b?"bold":"normal");P.setFontSize(o.s||11);const L=P.splitTextToSize(String(t),o.w||CW);need(L.length*LH);P.text(L,x,y);y+=L.length*LH;return L.length};
+ // label in bold, value wraps inside the cell; if the first word does not fit beside the label it starts on the next line
+ const kv=(lab,val,w)=>{P.setFontSize(10.5);P.setFont("helvetica","bold");const lw=P.getTextWidth(lab+": ");P.setFont("helvetica","normal");
+  const lines=[];let cur="",avail=w-lw;for(const wd of String(val||"").split(/\s+/).filter(Boolean)){const t=cur?cur+" "+wd:wd;if(P.getTextWidth(t)<=avail)cur=t;else{lines.push(cur);cur=wd;avail=w}}lines.push(cur);return{lw,lines}};
+ for(const b of B){const t=b[0];
+  if(t==="logo"){}
+  else if(t==="title"){need(30);P.setFont("helvetica","bold");P.setFontSize(15);P.text(b[1],W/2,y+8,{align:"center"});y+=32}
+  else if(t==="h"){need(52);y+=8;text(b[1],M,{b:1,s:12.5});y+=2}
+  else if(t==="p")text(b[1],M,{b:b[2]});
+  else if(t==="b"){need(14);P.setFillColor(0);P.circle(M+6,y-3.5,1.6,"F");text(b[1],M+16,{w:CW-16})}
+  else if(t==="chk"){need(16);P.setLineWidth(.8);P.rect(M,y-9,9,9);if(b[2]){P.setFont("helvetica","bold");P.setFontSize(10);P.text("X",M+1.8,y-1.2)}text(b[1],M+16,{b:b[2]})}
+  else if(t==="tbl"){const cw=[.33,.34,.33].map(f=>f*CW);P.setLineWidth(.6);
+   b[1].forEach(r=>{const cells=r.map((c,i)=>c.map(([a,v])=>kv(a,v,cw[i]-14)));const hgt=Math.max(...cells.map(c=>c.reduce((n,k)=>n+k.lines.length,0)))*13+14;need(hgt);let x=M;
+    r.forEach((c,i)=>{P.rect(x,y,cw[i],hgt);let yy=y+17;c.forEach(([a,v],j)=>{const k=cells[i][j];P.setFontSize(10.5);P.setFont("helvetica","bold");P.text(a+":",x+7,yy);P.setFont("helvetica","normal");
+      k.lines.forEach((ln,n)=>{if(n===0)P.text(ln,x+7+k.lw,yy);else{yy+=13;P.text(ln,x+7,yy)}});yy+=13});x+=cw[i]});y+=hgt});y+=12}
+  else if(t==="sign"){need(150);y+=8;if(ok){P.addImage(await dataUrl("assets/signature.png"),"PNG",M,y,64,66);P.addImage(await dataUrl("assets/stamp.jpg"),"JPEG",M+90,y,150,74);sealSl=await sealImg();y+=98}else{text("[Pending doctor approval: signature and stamp not applied]",M,{b:1});y+=10}}
+ }
+ if(sealSl){const h=Math.min(88,sealSl.h),w=sealSl.w*h/sealSl.h;P.setPage(P.getNumberOfPages());P.addImage(sealSl.url,sealSl.fmt,W-M-w,y-h-6,w,h)}
+ const N=P.getNumberOfPages();for(let i=1;i<=N;i++){P.setPage(i);P.setFont("helvetica","normal");P.setFontSize(8);P.setTextColor(110);P.text((num?num+"  |  ":"")+d.name+"  |  "+d.eidno+"  |  Page "+i+" of "+N,W/2,822,{align:"center"})}P.setTextColor(0);
+ P.save(fname(d,num)+".pdf")}
+</script>
+</body>
+</html>
