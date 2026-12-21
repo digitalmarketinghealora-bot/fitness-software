@@ -112,7 +112,7 @@ async function api(path,opt={}){
   const r=await fetch("/api/"+path,{...opt,headers:{"content-type":"application/json",authorization:"Bearer "+token,...(opt.headers||{})}});
   const j=await r.json().catch(()=>({}));
   if(r.status===401&&path!=="login"){logout();throw new Error("Session expired, sign in again")}
-  if(!r.ok)throw new Error(j.error||"Request failed");return j;
+  if(!r.ok)throw new Error(j.error||("Request failed ("+r.status+" "+(r.statusText||"")+"). The server file may be missing or not deployed."));return j;
 }
 function enter(){$("login").classList.add("hide");$("app").classList.remove("hide");$("logout").classList.remove("hide");$("who").textContent=role==="manager"?"Manager / Doctor portal":"Staff portal";}
 function logout(){sessionStorage.clear();token=role=null;location.reload();}
@@ -251,7 +251,7 @@ function confirmDownload(d,sc){return new Promise(res=>{const {E,W}=check(d),n=[
  const go=el("button",{textContent:"Confirm & download",className:"ok",disabled:true}),no=el("button",{textContent:"Go back and edit",className:"sec"});
  cb.onchange=()=>{go.disabled=!cb.checked||E.length>0};go.onclick=()=>{closeMdl();res(true)};no.onclick=()=>{closeMdl();res(false)};
  n.push(lab,el("div",{className:"row"},go,no));openMdl(...n)})}
-async function dl(c,kind){try{let sc=null;if(role==="manager"&&c.hasScans)sc=await api("certs/"+c.id+"/scans");if(!await confirmDownload(c.data,sc))return;let num=c.number;if(!num)num=(await api("certs/"+c.id+"/number",{method:"POST"})).number;await makeFile(c.data,c.approved,kind,num)}catch(e){alert(e.message)}}
+async function dl(c,kind){try{let sc=null;if(role==="manager"&&c.hasScans)sc=await api("certs/"+c.id+"/scans");if(!await confirmDownload(c.data,sc))return;let num=c.number;if(!num){try{num=(await api("certs/"+c.id+"/number",{method:"POST"})).number}catch(e){num=undefined}}await makeFile(c.data,c.approved,kind,num)}catch(e){alert(e.message)}}
 async function current(kind){const m=$("smsg");m.className="msg";try{const d0=getData();setData(d0);if(!await confirmDownload(d0,scans)){m.textContent="Download cancelled. Edit the details and try again.";return}const r=await save();m.textContent="Saved. Preparing file…";await makeFile(r.data,r.approved,kind,r.number);m.textContent="Downloaded."+(r.approved?"":" This copy has no signature (not yet approved).")}catch(e){m.className="msg err";m.textContent=e.message}}
 $("dW").onclick=()=>current("docx");$("dP").onclick=()=>current("pdf");
 

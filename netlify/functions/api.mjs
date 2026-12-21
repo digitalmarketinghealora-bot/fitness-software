@@ -102,7 +102,7 @@ async function assignNumber(id) {
   throw new Error("Could not allocate a certificate number, please try again");
 }
 
-export default async (req) => {
+async function handle(req) {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/api\/?/, "");
   const method = req.method;
@@ -199,4 +199,12 @@ export default async (req) => {
     if (!m[2] && method === "GET") return json(rec);
   }
   return json({ error: "Not found" }, 404);
+}
+
+export default async (req) => {
+  try {
+    return await handle(req);
+  } catch (e) {
+    return json({ error: "Server error: " + (e && e.message ? e.message : e) }, 500);
+  }
 };
